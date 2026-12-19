@@ -168,8 +168,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-betw
 .info .body{white-space:pre-wrap;margin-top:18px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .info h2{font-size:23px;margin-top:34px}
-.links{list-style:none;margin:8px 0 0;padding:0}
-.links a{display:block;padding:12px 0;border-bottom:1px solid var(--rule);font-weight:600}
+.links{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.links a{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border:2px solid var(--c);border-radius:8px;background:#fff;text-decoration:none;font-weight:600}
+.links a:hover{background:var(--t)}
+.links .doc{flex:none;width:34px;height:34px;border-radius:6px;background:var(--t);color:var(--c);display:grid;place-items:center}
+.links .doc svg{width:18px}
+.links .go{flex:none;margin-left:auto;font-size:14px;color:var(--c);white-space:nowrap}
 .hint{font-size:15px;color:var(--sub)}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;margin-top:56px;padding-top:24px;border-top:1px solid var(--rule)}
 .pager .step{flex-direction:column;align-items:flex-start;justify-content:center;min-height:68px;padding:10px 18px;text-align:left;border-color:var(--c);background:#fff}
@@ -451,7 +455,7 @@ async function work(go, n, id) {
   <div class="cols"><div class="media"><div id="play" hidden></div>${vid}${imgs.map((s, k) => `<img src="${s}" alt="${esc(w.title)} 사진 ${k + 1}">`).join("")}${!vid && !imgs.length ? (safeImg(w.thumb) ? `<img src="${safeImg(w.thumb)}" alt="${esc(w.title)} 대표 사진">` : bare(w)) : ""}</div>
   <div class="info"><a class="hall" href="#hall-${h.id}">${esc(h.short)}</a><h1 tabindex="-1">${esc(w.title)}</h1><p class="by">${esc(w.maker)}</p><p class="body">${esc(w.body)}</p>
   ${site ? `<div class="acts"><a class="btn main" href="${esc(site)}" target="_blank" rel="noopener">새 창에서 사이트 열기</a><button class="btn" id="here">이 화면에서 실행</button></div><p class="hint" id="hereTip" hidden>화면이 비어 있으면 새 창에서 열어 주세요.</p>` : ""}
-  ${links.length ? `<h2>학생 자료</h2><ul class="links">${links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name || l.url)}</a></li>`).join("")}</ul>` : ""}
+  ${links.length ? `<h2>학생 자료</h2><ul class="links">${links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener"><span class="doc"><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 1h8l4 4v14H2z"/><path d="M5 10h6M5 14h6"/></svg></span><span>${esc(l.name || l.url)}</span><span class="go">열기 ↗</span></a></li>`).join("")}</ul>` : ""}
   ${store.teacher() ? `<div class="acts"><a class="btn small" href="#edit-${esc(id)}">작품 수정</a></div>` : ""}</div></div>
   ${prev || next ? `<nav class="pager" aria-label="다른 작품">${prev ? `<a class="btn step" href="#work-${esc(prev.id)}"><small>← 이전 작품</small><b>${esc(prev.title)}</b></a>` : ""}${next ? `<a class="btn step next" href="#work-${esc(next.id)}"><small>다음 작품 →</small><b>${esc(next.title)}</b></a>` : ""}</nav>` : ""}</div>`);
   const b = $("#here"); if (b) b.onclick = () => {
