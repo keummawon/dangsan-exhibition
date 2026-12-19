@@ -15,10 +15,10 @@
       apiKey가 비어 있으면 예시 작품이 보이는 "미리보기"로 열립니다.
    ============================================================ */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyC59zidzaYVQn9rBe6m07MZruxesNBJuXw",
+  authDomain: "dangsan-ai-exhibition.firebaseapp.com",
+  projectId: "dangsan-ai-exhibition",
+  appId: "1:708199227952:web:59f151b700970d5c33c3f5"
 };
 
 /* ============================================================
@@ -70,6 +70,11 @@ h1:focus{outline:none}
 .top nav{display:flex;gap:4px}
 .top nav a{padding:10px 12px;text-decoration:none;font-weight:600;font-size:16px;border-radius:6px}
 .top nav a:hover,.top nav a[aria-current]{background:#DDF2FD}
+.lk{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-1px}body:not(.locked) .lk{display:none}
+.top nav a[aria-disabled]{color:#5F7183;background:none;cursor:not-allowed}
+.locked .main[href="#submit"]{display:none}
+#key{width:44px;height:44px;padding:11px;border:0;border-radius:6px;background:none;cursor:pointer}#key:hover{background:#DDF2FD}
+#key .free,.locked #key .shut{display:inline}#key .shut,.locked #key .free{display:none}
 .demo{background:var(--pale);color:var(--ink);font-size:15px;padding:9px 0}
 
 /* 버튼 */
@@ -212,7 +217,7 @@ dialog h2{font-size:27px}dialog p{margin-top:10px}
 }
 @media(max-width:560px){
   .wrap{width:calc(100% - 32px)}
-  .top nav{width:100%;margin-inline:-10px}.top nav a{padding:8px 10px}
+  .top nav{width:calc(100% + 20px);margin-inline:-10px}#key{margin-left:auto}.top nav a{padding:8px 10px}
   .halls a{grid-template-columns:72px 1fr;gap:16px}.halls h3{font-size:23px}
   .hallhead .wrap{grid-template-columns:1fr}.hallhead svg{display:none}
   .row{grid-template-columns:1fr}.row+.row{margin-top:18px}
@@ -227,14 +232,19 @@ dialog h2{font-size:27px}dialog p{margin-top:10px}
   <a class="brand" href="#home">2026학년도 당산중학교 온라인 전시회</a>
   <nav aria-label="메뉴">
     <a href="#halls">전시관 안내</a>
-    <a href="#submit">작품 제출</a>
-    <a href="#manage">선생님</a>
+    <a role="link" aria-disabled="true" data-to="#submit"><svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="7.5" rx="1.5" fill="currentColor"/></svg>작품 제출</a>
+    <a role="link" aria-disabled="true" data-to="#manage"><svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="7.5" rx="1.5" fill="currentColor"/></svg>선생님</a>
+    <button type="button" id="key" aria-label="잠금 풀기" title="잠금 풀기"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path class="shut" d="M4.7 7V4.8a3.3 3.3 0 0 1 6.6 0V7"/><path class="free" d="M4.7 7V4.3a3.3 3.3 0 0 1 6.4-1.1"/></g><rect x="2.8" y="7" width="10.4" height="7.4" rx="1.5" fill="currentColor"/></svg></button>
   </nav>
 </div></header>
 <main id="app"></main>
 <footer><div class="wrap"><span>당산중학교 AI 중점학교</span></div></footer>
 <dialog id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p>
   <div class="acts"><button class="btn danger" id="askY"></button><button class="btn" id="askN">취소</button></div></dialog>
+
+<dialog id="keyD" aria-labelledby="keyT"><h2 id="keyT"></h2><p id="keyP"></p>
+  <form id="keyF"><div class="f"><label for="pw">잠금 비밀번호</label><input id="pw" type="password" autocomplete="off" maxlength="30"></div><p class="msg" id="keyM" role="status"></p>
+  <div class="acts" style="margin:0"><button class="btn main" id="keyY"></button><button type="button" class="btn" id="keyN">취소</button></div></form></dialog>
 
 <script type="module">
 const $ = (s, r = document) => r.querySelector(s);
@@ -266,7 +276,7 @@ function demoStore() {
     S("ex5", "solve", "급식 알레르기 확인 사이트", "오늘 급식에 내가 피해야 할 재료가 있는지 확인하는 사이트의 예시입니다.", { site: "https://example.com/" }),
     S("ex6", "game", "별똥별 피하기", "떨어지는 별똥별을 피해 오래 버티는 게임의 예시입니다.", { site: "https://example.com/" }),
     S("ex7", "game", "승인을 기다리는 예시 게임", "학생이 제출하면 이렇게 승인 대기에 먼저 들어옵니다.", { site: "https://example.com/", approved: false })
-  ], photos = {}, gate = { code: "1234", open: true };
+  ], photos = {}, gate = { code: "1234", open: true }, onLock = () => {};
   const clone = x => structuredClone(x), byNew = (a, b) => b.at - a.at;
   return {
     demo: true, teacher: () => true, user: () => "미리보기",
@@ -283,7 +293,9 @@ function demoStore() {
     async approve(id, on) { works.find(x => x.id === id).approved = on; },
     async remove(id) { works = works.filter(x => x.id !== id); delete photos[id]; },
     async gate() { return clone(gate); },
-    async setGate(g) { gate = g; }
+    async setGate(g) { gate = g; },
+    watchLock(cb) { onLock = cb; cb(false); },
+    async setLock(pw, open) { if (pw !== "0000") return false; onLock(open); return true; }   /* 미리보기에서만 쓰는 비밀번호 */
   };
 }
 
@@ -292,7 +304,7 @@ async function fireStore() {
   const V = "https://www.gstatic.com/firebasejs/13.5.1/";
   const [A, U, F] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(V + f)));
   const fb = A.initializeApp(FIREBASE_CONFIG), auth = U.getAuth(fb), db = F.getFirestore(fb);
-  const W = F.collection(db, "works"), wd = id => F.doc(db, "works", id), pd = id => F.doc(db, "photos", id), gd = F.doc(db, "settings", "gate");
+  const W = F.collection(db, "works"), wd = id => F.doc(db, "works", id), pd = id => F.doc(db, "photos", id), gd = F.doc(db, "settings", "gate"), ld = F.doc(db, "settings", "lock");
   let isT = false;
   const read = d => { const x = d.data(); return { links: [], ...x, id: d.id, at: x.createdAt?.toMillis?.() ?? Date.now() }; };
   const rows = s => s.docs.map(read).sort((a, b) => b.at - a.at);
@@ -318,7 +330,15 @@ async function fireStore() {
     async approve(id, on) { await F.updateDoc(wd(id), { approved: on, code: F.deleteField() }); },
     async remove(id) { const b = F.writeBatch(db); b.delete(wd(id)); b.delete(pd(id)); await b.commit(); },
     async gate() { const d = await F.getDoc(gd); return d.exists() ? d.data() : { code: "", open: false }; },
-    async setGate(g) { await F.setDoc(gd, g); }
+    async setGate(g) { await F.setDoc(gd, g); },
+    /* 서버가 받아들인 잠금 상태만 화면에 반영합니다. */
+    watchLock(cb) { F.onSnapshot(ld, { includeMetadataChanges: true }, d => { if (!d.metadata.hasPendingWrites) cb(d.exists() && d.data().open === true); }, e => { console.error(e); cb(false); }); },
+    /* 비밀번호는 이 파일에 없습니다. 보안 규칙이 맞는 비밀번호일 때만 잠금을 바꿔 줍니다. */
+    async setLock(pw, open) {
+      if (!/^[A-Za-z0-9]{1,30}$/.test(pw)) return false;
+      const b = F.writeBatch(db), at = F.serverTimestamp(); b.set(F.doc(db, "lock", pw), { at }); b.set(ld, { open, at });
+      try { await b.commit(); return true; } catch (e) { if (e.code === "permission-denied") return false; throw e; }
+    }
   };
 }
 
@@ -355,6 +375,26 @@ function videoHtml(u) {
   return `<p><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">영상 보러 가기</a></p>`;
 }
 
+/* ---------- 읽은 작품 다시 쓰기: Firestore 무료 읽기 횟수를 아낍니다 ---------- */
+const KEEP = 10 * 60 * 1000, kept = new Map();   /* 10분이 지나면 새로 읽습니다. */
+const fresh = c => c && Date.now() - c.at < KEEP;
+function keep(key, read) {
+  const c = kept.get(key); if (fresh(c)) return c.data;
+  const data = read(); kept.set(key, { at: Date.now(), data });
+  data.catch(() => { if (kept.get(key)?.data === data) kept.delete(key); });   /* 실패한 결과는 남기지 않습니다. */
+  return data;
+}
+const listOf = hall => keep("list-" + hall, () => store.list(hall));
+/* 이미 읽은 전시관 목록에 있는 작품이면 다시 읽지 않습니다. */
+async function seen(id) {
+  for (const [k, c] of [...kept]) if (k.startsWith("list-") && fresh(c)) { const w = (await c.data.catch(() => [])).find(x => x.id === id); if (w) return w; }
+  return null;
+}
+/* 작품을 올리거나 고치면 읽어 둔 내용을 비워 바로 반영되게 합니다. */
+function forgetOnChange() {
+  for (const k of ["submit", "update", "approve", "remove"]) { const f = store[k]; store[k] = async (...a) => { try { return await f(...a); } finally { kept.clear(); } }; }
+}
+
 /* ---------- 화면 ---------- */
 async function home(go, n) {
   const river = `<svg viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><g fill="#F1F8FC">${[90, 345, 600, 855, 1110].map(x => `<path d="M${x - 34} 0h68l-20 26v94h-28V26z"/>`).join("")}</g></svg>`;
@@ -380,7 +420,7 @@ async function home(go, n) {
 
 async function hall(go, n, id) {
   const h = HALLS.find(x => x.id === id); if (!h) return missing(go);
-  const ws = await store.list(id); if (n !== turn) return;
+  const ws = await listOf(id); if (n !== turn) return;
   go(h.name, `<section class="hallhead" style="--c:${h.color};--t:${h.tint}"><div class="wrap"><div><h1 tabindex="-1">${esc(h.name)}</h1><p>${esc(h.desc)}</p></div>${PIC[h.id]}</div></section>
   <div class="wrap"><nav class="tabs" aria-label="다른 전시관">${HALLS.map(x => `<a href="#hall-${x.id}" style="--c:${x.color};--t:${x.tint}" ${x === h ? 'aria-current="page"' : ""}>${esc(x.short)}</a>`).join("")}</nav>
   <div class="list">${ws.length ? `<ul class="grid ${id === "photo" ? "photos" : ""}">${ws.map(w => `<li><a class="work" href="#work-${esc(w.id)}">${shot(w)}<h2>${esc(w.title)}</h2><p class="by">${esc(w.maker)}</p><p class="txt">${esc(w.body)}</p></a></li>`).join("")}</ul>`
@@ -389,9 +429,12 @@ async function hall(go, n, id) {
 }
 
 async function work(go, n, id) {
-  const w = await store.get(id); if (n !== turn) return; if (!w) return missing(go);
+  const w = await seen(id) || await store.get(id); if (n !== turn) return; if (!w) return missing(go);
   const h = hallOf(w.hall);
-  const [pics, sib] = await Promise.all([store.photos(id), store.list(w.hall)]); if (n !== turn) return;
+  /* 대표 사진이 없으면 사진도 없습니다. 목록을 읽은 뒤 공개가 중지된 작품이면 null이 됩니다. */
+  const photos = w.thumb ? keep("photos-" + id, () => store.photos(id)).catch(e => { if (e?.code === "permission-denied") return null; throw e; }) : [];
+  const [pics, sib] = await Promise.all([photos, listOf(w.hall)]); if (n !== turn) return;
+  if (!pics) { kept.clear(); return missing(go); }
   const site = safeUrl(w.site), links = (w.links || []).map(l => ({ name: l.name, url: safeUrl(l.url) })).filter(l => l.url);
   const imgs = pics.map(safeImg).filter(Boolean), vid = videoHtml(w.video);
   const i = sib.findIndex(x => x.id === id), prev = sib[i - 1], next = i > -1 ? sib[i + 1] : null;
@@ -515,26 +558,58 @@ async function manage(go, n) {
   };
 }
 
+/* ---------- 잠금: 잠그면 모든 사람이 작품 제출과 선생님 메뉴를 누를 수 없습니다 ---------- */
+let locked = true, lockKnown, shown = "";
+function drawLock() {
+  document.body.classList.toggle("locked", locked);
+  document.querySelectorAll("[data-to]").forEach(a => { if (locked) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); } else { a.setAttribute("href", a.dataset.to); a.removeAttribute("aria-disabled"); } });
+  const b = $("#key"); b.title = locked ? "잠금 풀기" : "잠그기"; b.setAttribute("aria-label", b.title);
+}
+/* 한 사람이 잠금을 바꾸면 모든 방문자 화면에 바로 전해집니다. */
+function watchLock() {
+  drawLock();
+  lockKnown = new Promise(ok => store.watchLock(open => { locked = !open; drawLock(); ok(); if (open && $("#locked")) route(); }));
+}
+$("#key").onclick = () => {
+  const open = locked, d = $("#keyD"), i = $("#pw"), m = $("#keyM"), b = $("#keyY");
+  $("#keyT").textContent = open ? "잠금을 풀까요?" : "잠글까요?";
+  $("#keyP").textContent = (open ? "모든 사람이 작품 제출과 선생님 메뉴를 누를 수 있게 됩니다." : "모든 사람이 작품 제출과 선생님 메뉴를 누를 수 없게 됩니다.") + (store.demo ? " 미리보기 비밀번호는 0000입니다." : "");
+  b.textContent = open ? "잠금 풀기" : "잠그기"; b.disabled = false; i.value = m.textContent = "";
+  $("#keyN").onclick = () => d.close();
+  $("#keyF").onsubmit = async e => {
+    e.preventDefault(); if (!i.value.trim()) { say(m, "비밀번호를 입력해 주세요."); return i.focus(); }
+    b.disabled = true; m.textContent = "";
+    try { if (await store.setLock(i.value.trim(), open)) return d.close(); say(m, "비밀번호가 맞지 않습니다."); i.value = ""; i.focus(); }
+    catch (x) { console.error(x); say(m, why(x)); }
+    b.disabled = false;
+  };
+  d.showModal(); i.focus();
+};
+function lockPage(go) { go("잠금", `<div class="wrap" id="locked"><div class="empty"><h2 tabindex="-1">지금은 잠겨 있어요</h2><p>선생님이 잠금을 풀면 이 화면이 저절로 열립니다.</p><a class="btn main" href="#home">전시회 둘러보기</a></div></div>`); }
+
 /* ---------- 주소에 따라 화면 바꾸기 ---------- */
-let first = true;
+let first = true, ready;
 async function route() {
   const n = ++turn, h = decodeURIComponent(location.hash.slice(1)), [, k, id] = h.match(/^(hall|work|edit)-(.+)$/) || [];
-  document.querySelectorAll(".top nav a").forEach(a => a.getAttribute("href") === "#" + h ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll(".top nav a").forEach(a => (a.dataset.to || a.getAttribute("href")) === "#" + h ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   const go = (t, html) => { if (n !== turn) return; document.title = t.includes(SCHOOL) ? t : t + " | " + SCHOOL; app.innerHTML = html; scrollTo(0, 0); if (!first) $("[tabindex='-1']", app)?.focus({ preventScroll: true }); first = false; };
   if (k === "hall") lastHall = id; fromManage = h === "add";
   try {
+    /* 잠그기 전에 열어 둔 화면은 그대로 쓸 수 있고, 새로 들어가는 것만 막습니다. */
+    if (k === "edit" || ["submit", "add", "manage"].includes(h)) { await lockKnown; if (n !== turn) return; if (locked && h !== shown) { shown = ""; return lockPage(go); } shown = h; } else shown = "";
+    /* 소개와 전시관 화면은 바로 보여 주고, 나머지는 로그인 확인이 끝난 뒤에 엽니다. */
+    if (k !== "hall" && !/^(home|halls)?$/.test(h)) { await ready; if (n !== turn) return; }
     if (k === "hall") await hall(go, n, id); else if (k === "work") await work(go, n, id); else if (k === "edit") await form(go, n, id);
     else if (h === "submit") await form(go, n); else if (h === "add") store.teacher() ? await form(go, n) : await manage(go, n); else if (h === "manage") await manage(go, n); else await home(go, n);
   } catch (e) { console.error(e); go("오류", `<div class="wrap"><div class="empty"><h2 tabindex="-1">화면을 불러오지 못했어요</h2><p>${esc(why(e))}</p><button class="btn main" onclick="location.reload()">다시 불러오기</button></div></div>`); }
 }
 
 try {
-  store = FIREBASE_CONFIG.apiKey ? await fireStore() : demoStore();
+  store = FIREBASE_CONFIG.apiKey ? await fireStore() : demoStore(); forgetOnChange(); watchLock();
   $("#demo").hidden = !store.demo; addEventListener("hashchange", route);
   /* 이미 메인 페이지에 있을 때도 이름을 누르면 맨 위로 돌아갑니다. */
   $(".brand").onclick = () => { if (location.hash === "#home") route(); };
-  /* 소개 화면은 로그인 확인을 기다리지 않고 바로 보여 줍니다. */
-  if (/^#?(home|halls|hall-.+)?$/.test(location.hash)) { route(); store.ready().catch(console.error); } else { await store.ready(); route(); }
+  ready = store.ready(); ready.catch(console.error); route();
 } catch (e) { console.error(e); app.innerHTML = `<div class="wrap"><div class="empty"><h2>전시회에 연결하지 못했어요</h2><p>인터넷 연결과 Firebase 설정값을 확인한 뒤 새로고침하세요.</p></div></div>`; }
 </script>
 </body>

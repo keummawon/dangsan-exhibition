@@ -2,3 +2,5 @@
 firestore.local.rules
 .firebase/
 *-debug.log
+firebase.json
+.firebaserc

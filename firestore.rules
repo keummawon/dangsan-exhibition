@@ -16,6 +16,26 @@ service cloud.firestore {
     }
     function text(v, max) { return v is string && v.size() <= max; }
 
+    // 잠금 비밀번호. 영문과 숫자만 쓰세요.
+    // 실제 비밀번호는 Firebase 콘솔에만 넣고 공개 저장소에는 올리지 마세요.
+    function lockPw() { return 'change-me'; }
+
+    // 비밀번호를 아는 사람만 자기 시각을 남길 수 있습니다. 내용은 아무도 읽을 수 없습니다.
+    match /lock/{pw} {
+      allow create, update: if pw == lockPw()
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+    }
+
+    // 잠금 상태는 누구나 보고, 위의 비밀번호 확인을 함께 통과해야 바꿀 수 있습니다.
+    match /settings/lock {
+      allow get: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['open', 'at'])
+        && request.resource.data.open is bool
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(db)/documents/lock/$(lockPw())).data.at == request.time;
+    }
+
     match /settings/gate {
       allow read, write: if teacher();
     }
