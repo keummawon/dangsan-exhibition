@@ -121,6 +121,7 @@ h1:focus{outline:none}
 .halls .pic{background:var(--t);color:var(--c);border-radius:8px;aspect-ratio:1;display:grid;place-items:center}
 .halls .pic svg{width:66%}
 .halls h3{font-size:26px}
+.halls p{margin-top:6px;color:var(--sub);font-size:16px;line-height:1.55}
 .halls a:hover h3{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
 footer{border-top:1px solid var(--rule);padding:24px 0 36px;font-size:15px;color:var(--sub)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-between}
@@ -408,7 +409,7 @@ async function home(go, n) {
     <div class="bridge"></div><div class="river">${river}</div>
   </section>
   <section class="guide" id="halls"><div class="wrap"><h2>전시관 안내</h2>
-    <ul class="halls">${HALLS.map(h => `<li><a href="#hall-${h.id}" style="--c:${h.color};--t:${h.tint}"><span class="pic">${PIC[h.id]}</span><h3>${esc(h.name)}</h3></a></li>`).join("")}</ul></div></section>`);
+    <ul class="halls">${HALLS.map(h => `<li><a href="#hall-${h.id}" style="--c:${h.color};--t:${h.tint}"><span class="pic">${PIC[h.id]}</span><span><h3>${esc(h.name)}</h3><p>${esc(h.desc)}</p></span></a></li>`).join("")}</ul></div></section>`);
   $(".train").onclick = e => {
     const a = e.target.closest(".car"), t = $(".train");
     /* 새 탭으로 열기와 '동작 줄이기' 설정에서는 바로 이동합니다. */
