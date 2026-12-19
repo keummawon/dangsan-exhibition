@@ -442,7 +442,7 @@ async function work(go, n, id) {
   const i = sib.findIndex(x => x.id === id), prev = sib[i - 1], next = i > -1 ? sib[i + 1] : null;
   go(w.title, `<div class="wrap detail" style="--c:${h.color};--t:${h.tint}"><a class="back" href="#hall-${h.id}">${esc(h.name)} 작품 목록</a>
   ${w.approved ? "" : `<p class="msg bad">아직 공개하지 않은 작품입니다. 선생님에게만 보입니다.</p>`}
-  <div class="cols"><div class="media"><div id="play" hidden></div>${vid}${imgs.map((s, k) => `<img src="${s}" alt="${esc(w.title)} 사진 ${k + 1}">`).join("")}${!vid && !imgs.length ? bare(w) : ""}</div>
+  <div class="cols"><div class="media"><div id="play" hidden></div>${vid}${imgs.map((s, k) => `<img src="${s}" alt="${esc(w.title)} 사진 ${k + 1}">`).join("")}${!vid && !imgs.length ? (safeImg(w.thumb) ? `<img src="${safeImg(w.thumb)}" alt="${esc(w.title)} 대표 사진">` : bare(w)) : ""}</div>
   <div class="info"><a class="hall" href="#hall-${h.id}">${esc(h.short)}</a><h1 tabindex="-1">${esc(w.title)}</h1><p class="by">${esc(w.maker)}</p><p class="body">${esc(w.body)}</p>
   ${site ? `<div class="acts"><a class="btn main" href="${esc(site)}" target="_blank" rel="noopener">새 창에서 사이트 열기</a><button class="btn" id="here">이 화면에서 실행</button></div><p class="hint" id="hereTip" hidden>화면이 비어 있으면 새 창에서 열어 주세요.</p>` : ""}
   ${links.length ? `<h2>학생 자료</h2><ul class="links">${links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name || l.url)}</a></li>`).join("")}</ul>` : ""}
@@ -476,6 +476,7 @@ async function form(go, n, id) {
   if (id && !store.teacher()) return manage(go, n);
   if (id && !old) return missing(go);
   let pics = id ? await store.photos(id) : []; if (n !== turn) return;
+  let thumb = old ? safeImg(old.thumb) : "";   /* 따로 고른 대표 사진 */
   const w = old || { hall: lastHall, title: "", maker: "", body: "", video: "", site: "", links: [] };
   go(id ? "작품 수정" : "작품 제출", `<div class="wrap"><div class="sheet"><h1 tabindex="-1">${id ? "작품 수정" : "작품 제출"}</h1>
   <p>${id ? "고친 내용은 저장하면 바로 반영됩니다." : T ? "선생님이 올리는 작품은 바로 공개됩니다." : "제출한 작품은 선생님이 확인한 뒤 전시됩니다."}</p>
@@ -487,7 +488,8 @@ async function form(go, n, id) {
   <div class="f"><label for="video">동영상 주소 (선택)</label><input id="video" inputmode="url" placeholder="https://" maxlength="500" value="${esc(w.video)}"><p class="hint">유튜브 또는 구글 드라이브 주소. 드라이브 영상은 "링크가 있는 모든 사용자"로 공유해야 보입니다.</p></div>
   <div class="f"><label for="site">작품 사이트 주소 (선택)</label><input id="site" inputmode="url" placeholder="https://" maxlength="500" value="${esc(w.site)}"><p class="hint">코드나 바이브코딩으로 만든 사이트 주소를 넣으세요.</p></div>
   <div class="f"><span class="lab">학생 자료 링크 (선택)</span><div id="links"></div><button type="button" class="btn small" id="addL">자료 링크 추가</button></div>
-  <div class="f"><label for="file">사진 (선택, 4장까지)</label><div class="pics" id="pics"></div><input type="file" id="file" accept="image/*" multiple><p class="hint">첫 번째 사진이 대표 사진이 됩니다.</p></div>
+  <div class="f"><label for="tfile">대표 사진 (선택)</label><div class="pics" id="tpic"></div><input type="file" id="tfile" accept="image/*"><p class="hint">전시관 목록에 작품을 소개하는 사진입니다. 가로로 긴 사진이 잘 보입니다. 비워 두면 아래 사진 중 첫 번째가 대표 사진이 됩니다.</p></div>
+  <div class="f"><label for="file">사진 (선택, 4장까지)</label><div class="pics" id="pics"></div><input type="file" id="file" accept="image/*" multiple><p class="hint">작품 화면에 크게 보이는 사진입니다.</p></div>
   ${T ? "" : `<div class="f"><label for="code">제출 코드</label><input id="code" autocomplete="off" maxlength="30"><p class="hint">선생님이 알려 준 코드를 넣으세요.${store.demo ? " 미리보기 코드는 1234입니다." : ""}</p></div>
   <label class="check"><input type="checkbox" id="agree"><span>사진이나 영상에 나온 사람에게 공개해도 되는지 확인했고, 전화번호 같은 개인정보를 넣지 않았습니다.</span></label>`}
   <p class="msg" id="m" role="status"></p>
@@ -501,6 +503,15 @@ async function form(go, n, id) {
   };
   (w.links.length ? w.links : [undefined]).forEach(l => addL(l)); $("#addL").onclick = () => addL();
   const draw = () => { $("#pics").innerHTML = pics.map((p, i) => `<div><img src="${safeImg(p)}" alt="올린 사진 ${i + 1}"><button type="button" class="btn small" data-i="${i}">빼기</button></div>`).join(""); };
+  const drawT = () => { $("#tpic").innerHTML = thumb ? `<div><img src="${thumb}" alt="대표 사진"><button type="button" class="btn small">빼기</button></div>` : ""; };
+  $("#tpic").onclick = e => { if (e.target.closest("button")) { thumb = ""; drawT(); } };
+  drawT();
+  $("#tfile").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    $("#send").disabled = true; m.textContent = ""; const u = URL.createObjectURL(f);
+    try { thumb = await shrink(u, 640, 70000); drawT(); } catch { say(m, `${f.name} 파일을 열 수 없습니다. JPG나 PNG 사진으로 바꿔 올려 주세요.`); }
+    URL.revokeObjectURL(u); $("#send").disabled = false;
+  };
   $("#pics").onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { pics.splice(+i, 1); draw(); } };
   draw();
   $("#file").onchange = async e => {
@@ -518,7 +529,7 @@ async function form(go, n, id) {
     if (!T && !v("code")) return stop("code", "제출 코드를 넣어 주세요."); if (!T && !$("#agree").checked) return stop("agree", "공개 확인란에 체크해 주세요.");
     const b = $("#send"); b.disabled = true; say(m, "저장하고 있습니다.", true);
     try {
-      const data = { hall: v("hall"), title: v("title"), maker: v("maker"), body: v("body"), video: v("video"), site: v("site"), links, thumb: pics.length ? await shrink(pics[0], 640, 70000) : "" };
+      const data = { hall: v("hall"), title: v("title"), maker: v("maker"), body: v("body"), video: v("video"), site: v("site"), links, thumb: thumb || (pics.length ? await shrink(pics[0], 640, 70000) : "") };
       if (id) { await store.update(id, data, pics); location.hash = "work-" + id; return; }
       const nid = await store.submit(data, pics, T ? null : v("code"));
       if (T) { location.hash = "work-" + nid; return; }
