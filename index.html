@@ -261,8 +261,10 @@ const PIC = {
   choice: svg(`<rect x="22" y="8" width="56" height="50" rx="6"/><g fill="currentColor" stroke="none"><rect x="37" y="20" width="6" height="6"/><rect x="57" y="20" width="6" height="6"/><rect x="32" y="33" width="6" height="6"/><rect x="62" y="33" width="6" height="6"/><rect x="40" y="41" width="20" height="6"/></g><path d="M32 58v14M44 58v14M56 58v14M68 58v14M8 24v18M92 24v18"/>`),
   project: svg(`<rect x="24" y="22" width="52" height="38" rx="9"/><path d="M50 22V9M13 34v14M87 34v14M38 60v12M62 60v12M41 49h18"/><circle cx="50" cy="7" r="3" fill="currentColor"/><circle cx="39" cy="37" r="4" fill="currentColor"/><circle cx="61" cy="37" r="4" fill="currentColor"/>`),
   conflict: svg(`<path d="M8 8h50v32H30L18 52V40H8z"/><path d="M68 26h24v32H82v13L70 58H42v-8"/><path d="M22 24h22"/>`),
-  solve: svg(`<rect x="8" y="8" width="84" height="64" rx="6"/><path d="M8 24h84"/><path d="M40 38L28 49l12 11M60 38l12 11-12 11"/><circle cx="19" cy="16" r="1.5"/><circle cx="29" cy="16" r="1.5"/>`),
-  game: svg(`<path d="M30 20h40c16 0 23 18 22 38-1 13-13 14-20 4l-5-7H33l-5 7c-7 10-19 9-20-4-1-20 6-38 22-38z"/><path d="M33 31v14M26 38h14"/><circle cx="64" cy="34" r="3" fill="currentColor"/><circle cx="73" cy="42" r="3" fill="currentColor"/>`)
+  /* 인간중심 자율주행 자동차: 주변을 살피는 자동차 */
+  solve: svg(`<path d="M38 13a17 17 0 0 1 24 0M44 19a8 8 0 0 1 12 0"/><path d="M12 56H8V44c0-3 2-5 5-6l11-3 8-10c1-2 3-3 6-3h24c3 0 5 1 6 3l8 10 11 3c3 1 5 3 5 6v12h-4M36 56h28"/><circle cx="24" cy="57" r="9"/><circle cx="76" cy="57" r="9"/><path d="M36 35h28"/>`),
+  /* 바이브 코딩 사이트: 웹 브라우저 창 */
+  game: svg(`<rect x="8" y="8" width="84" height="64" rx="6"/><path d="M8 24h84"/><path d="M40 38L28 49l12 11M60 38l12 11-12 11"/><circle cx="19" cy="16" r="1.5"/><circle cx="29" cy="16" r="1.5"/>`)
 };
 
 /* ---------- 저장소: 미리보기(메모리) ---------- */
@@ -359,7 +361,7 @@ function ask(title, text, yes) {
 }
 function say(el, text, ok) { el.textContent = text; el.className = "msg " + (ok ? "ok" : "bad"); }
 const shot = w => { const h = hallOf(w.hall), i = safeImg(w.thumb);
-  const k = [w.video && "영상", w.site && (w.hall === "game" ? "플레이" : "사이트"), w.links?.length && "자료"].filter(Boolean);
+  const k = [w.video && "영상", w.site && "사이트", w.links?.length && "자료"].filter(Boolean);
   return `<div class="shot ${i ? "has" : ""}" style="--c:${h.color};--t:${h.tint}">${i ? `<img src="${i}" alt="" loading="lazy">` : PIC[h.id]}${k.length ? `<span class="kinds">${k.map(x => `<i>${x}</i>`).join("")}</span>` : ""}</div>`; };
 const bare = w => shot({ ...w, video: "", site: "", links: [] });
 
@@ -442,7 +444,7 @@ async function work(go, n, id) {
   ${w.approved ? "" : `<p class="msg bad">아직 공개하지 않은 작품입니다. 선생님에게만 보입니다.</p>`}
   <div class="cols"><div class="media"><div id="play" hidden></div>${vid}${imgs.map((s, k) => `<img src="${s}" alt="${esc(w.title)} 사진 ${k + 1}">`).join("")}${!vid && !imgs.length ? bare(w) : ""}</div>
   <div class="info"><a class="hall" href="#hall-${h.id}">${esc(h.short)}</a><h1 tabindex="-1">${esc(w.title)}</h1><p class="by">${esc(w.maker)}</p><p class="body">${esc(w.body)}</p>
-  ${site ? `<div class="acts"><a class="btn main" href="${esc(site)}" target="_blank" rel="noopener">${w.hall === "game" ? "새 창에서 플레이" : "새 창에서 사이트 열기"}</a><button class="btn" id="here">이 화면에서 실행</button></div><p class="hint" id="hereTip" hidden>화면이 비어 있으면 새 창에서 열어 주세요.</p>` : ""}
+  ${site ? `<div class="acts"><a class="btn main" href="${esc(site)}" target="_blank" rel="noopener">새 창에서 사이트 열기</a><button class="btn" id="here">이 화면에서 실행</button></div><p class="hint" id="hereTip" hidden>화면이 비어 있으면 새 창에서 열어 주세요.</p>` : ""}
   ${links.length ? `<h2>학생 자료</h2><ul class="links">${links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name || l.url)}</a></li>`).join("")}</ul>` : ""}
   ${store.teacher() ? `<div class="acts"><a class="btn small" href="#edit-${esc(id)}">작품 수정</a></div>` : ""}</div></div>
   ${prev || next ? `<nav class="pager" aria-label="다른 작품">${prev ? `<a href="#work-${esc(prev.id)}">이전 작품: ${esc(prev.title)}</a>` : ""}${next ? `<a href="#work-${esc(next.id)}">다음 작품: ${esc(next.title)}</a>` : ""}</nav>` : ""}</div>`);
