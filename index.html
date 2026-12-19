@@ -485,7 +485,7 @@ async function form(go, n, id) {
   <div class="f"><label for="maker">만든 사람</label><input id="maker" maxlength="60" value="${esc(w.maker)}"><p class="hint">누구나 보는 화면입니다. 모둠 이름이나 "2학년 김○○"처럼 적으세요.</p></div>
   <div class="f"><label for="body">작품 내용</label><textarea id="body" maxlength="2000">${esc(w.body)}</textarea><p class="hint">무엇을 왜 만들었는지, 어떻게 움직이는지 적어 주세요.</p></div>
   <div class="f"><label for="video">동영상 주소 (선택)</label><input id="video" inputmode="url" placeholder="https://" maxlength="500" value="${esc(w.video)}"><p class="hint">유튜브 또는 구글 드라이브 주소. 드라이브 영상은 "링크가 있는 모든 사용자"로 공유해야 보입니다.</p></div>
-  <div class="f"><label for="site">작품 사이트 주소 (선택)</label><input id="site" inputmode="url" placeholder="https://" maxlength="500" value="${esc(w.site)}"><p class="hint">바이브코딩으로 만든 사이트나 게임 주소를 넣으세요.</p></div>
+  <div class="f"><label for="site">작품 사이트 주소 (선택)</label><input id="site" inputmode="url" placeholder="https://" maxlength="500" value="${esc(w.site)}"><p class="hint">코드나 바이브코딩으로 만든 사이트 주소를 넣으세요.</p></div>
   <div class="f"><span class="lab">학생 자료 링크 (선택)</span><div id="links"></div><button type="button" class="btn small" id="addL">자료 링크 추가</button></div>
   <div class="f"><label for="file">사진 (선택, 4장까지)</label><div class="pics" id="pics"></div><input type="file" id="file" accept="image/*" multiple><p class="hint">첫 번째 사진이 대표 사진이 됩니다.</p></div>
   ${T ? "" : `<div class="f"><label for="code">제출 코드</label><input id="code" autocomplete="off" maxlength="30"><p class="hint">선생님이 알려 준 코드를 넣으세요.${store.demo ? " 미리보기 코드는 1234입니다." : ""}</p></div>
