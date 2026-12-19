@@ -136,8 +136,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-betw
 .tabs a[aria-current]{background:var(--t);color:var(--ink)}
 .list{padding:26px 0 80px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:40px 28px;list-style:none;padding:0;margin:0}
-.grid.photos{display:block;columns:3 290px;column-gap:24px}
-.grid.photos li{break-inside:avoid;margin-bottom:30px}
+.grid.photos{align-items:start}   /* 사진은 원래 비율 그대로, 올린 순서대로 왼쪽부터 */
 .work{display:block;text-decoration:none}
 .shot{position:relative;background:var(--t);color:var(--c);border-radius:6px;overflow:hidden;aspect-ratio:16/10;display:grid;place-items:center}
 .shot svg{width:36%}
@@ -279,12 +278,12 @@ function demoStore() {
     S("ex6", "game", "별똥별 피하기", "떨어지는 별똥별을 피해 오래 버티는 게임의 예시입니다.", { site: "https://example.com/" }),
     S("ex7", "game", "승인을 기다리는 예시 게임", "학생이 제출하면 이렇게 승인 대기에 먼저 들어옵니다.", { site: "https://example.com/", approved: false })
   ], photos = {}, gate = { code: "1234", open: true }, onLock = () => {};
-  const clone = x => structuredClone(x), byNew = (a, b) => b.at - a.at;
+  const clone = x => structuredClone(x), byOld = (a, b) => a.at - b.at;
   return {
     demo: true, teacher: () => true, user: () => "미리보기",
     async ready() {}, async login() {}, async logout() {},
-    async list(hall) { return clone(works.filter(w => w.approved && w.hall === hall).sort(byNew)); },
-    async all() { return clone([...works].sort(byNew)); },
+    async list(hall) { return clone(works.filter(w => w.approved && w.hall === hall).sort(byOld)); },
+    async all() { return clone([...works].sort(byOld)); },
     async get(id) { return clone(works.find(w => w.id === id) || null); },
     async photos(id) { return clone(photos[id] || []); },
     async submit(w, pics, code) {
@@ -309,7 +308,7 @@ async function fireStore() {
   const W = F.collection(db, "works"), wd = id => F.doc(db, "works", id), pd = id => F.doc(db, "photos", id), gd = F.doc(db, "settings", "gate"), ld = F.doc(db, "settings", "lock");
   let isT = false;
   const read = d => { const x = d.data(); return { links: [], ...x, id: d.id, at: x.createdAt?.toMillis?.() ?? Date.now() }; };
-  const rows = s => s.docs.map(read).sort((a, b) => b.at - a.at);
+  const rows = s => s.docs.map(read).sort((a, b) => a.at - b.at);   /* 먼저 올린 작품부터 */
   /* 선생님만 읽을 수 있는 문서를 읽어 보고 권한을 확인합니다. */
   const check = async u => { isT = false; if (u) try { await F.getDoc(gd); isT = true; } catch (e) { if (e.code !== "permission-denied") throw e; } };
   return {
