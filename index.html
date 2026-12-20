@@ -482,7 +482,7 @@ const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = 
 const FRAME = 16 / 10;   /* 목록 썸네일 틀 비율 */
 const cropBox = (w, h, at) => {   /* at: 보일 부분의 가운데 x, y (0~1)와 확대 배율 z. z=1이면 틀에 꽉 차는 크기 */
   const sw = (w / h > FRAME ? h * FRAME : w) / (at.z || 1), sh = sw / FRAME;
-  const fit = (v, n, m) => Math.min(Math.max(v * n - m / 2, Math.min(0, n - m)), Math.max(0, n - m));   /* 사진이 틀 밖으로 나가지 않게 */
+  const fit = (v, n, m) => Math.min(Math.max(v, 0), 1) * n - m / 2;   /* 어느 쪽으로든 옮길 수 있음. 틀 가운데는 늘 사진 위 */
   return { sx: fit(at.x, w, sw), sy: fit(at.y, h, sh), sw, sh };
 };
 const zoomMin = (w, h) => Math.min(1, (w / h > FRAME ? h * FRAME : w) / Math.max(w, h * FRAME));   /* 사진 전체가 들어가는 배율 */
@@ -520,7 +520,7 @@ async function form(go, n, id) {
   <div class="f"><label for="file" id="fileL">사진 (선택, 4장까지)</label><div class="pics" id="pics"></div><input type="file" id="file" accept="image/*" multiple><p class="hint" id="fileH">작품 화면에 크게 보이는 사진입니다.</p></div>
   <div class="f" id="focusF" hidden><span class="lab">목록에 보이는 부분</span><div class="focus" id="focus" tabindex="0" role="group" aria-label="목록에 보이는 부분. 화살표 키로 옮기고 + - 키로 확대 축소합니다."><img id="focusI" alt=""></div>
   <div class="zoom"><button type="button" class="btn small" id="zOut" aria-label="축소">−</button><input type="range" id="zoom" min="0" max="100" step="1" aria-label="확대 축소"><button type="button" class="btn small" id="zIn" aria-label="확대">+</button></div>
-  <p class="hint">사진을 끌어서 옮기고, 막대나 − + 버튼으로 축소·확대하세요. 틀 안 모습 그대로 전시관 목록에 보입니다. 축소해서 남는 곳은 흰색이 됩니다.</p></div>
+  <p class="hint">사진을 끌어서 위아래, 양옆으로 옮기고, 막대나 − + 버튼으로 축소·확대하세요. 틀 안 모습 그대로 전시관 목록에 보입니다. 사진이 없는 곳은 흰색이 됩니다.</p></div>
   ${T ? "" : `<div class="f"><label for="code">제출 코드</label><input id="code" autocomplete="off" maxlength="30"><p class="hint">선생님이 알려 준 코드를 넣으세요.${store.demo ? " 미리보기 코드는 1234입니다." : ""}</p></div>
   <label class="check"><input type="checkbox" id="agree"><span>사진이나 영상에 나온 사람에게 공개해도 되는지 확인했고, 전화번호 같은 개인정보를 넣지 않았습니다.</span></label>`}
   <p class="msg" id="m" role="status"></p>
