@@ -202,10 +202,12 @@ input[type=file]{max-width:100%}
 .pics div{width:132px}
 .pics img{width:132px;height:96px;object-fit:cover;border-radius:6px}
 .pics button{width:100%;margin-top:6px}
-.focus{position:relative;display:inline-block;max-width:100%;overflow:hidden;border-radius:6px;line-height:0;touch-action:none;cursor:crosshair;user-select:none}
-.focus img{display:block;max-width:100%;max-height:320px;width:auto;height:auto;pointer-events:none}
-.focus .crop{position:absolute;border:3px solid #fff;border-radius:4px;box-shadow:0 0 0 2px var(--lineD),0 0 0 9999px rgba(16,36,58,.55);cursor:move}
-.focus .crop:focus-visible{outline:4px solid #FFD95F;outline-offset:2px}
+.focus{position:relative;width:min(100%,440px);aspect-ratio:16/10;overflow:hidden;border:2px solid var(--lineD);border-radius:6px;background:#fff;touch-action:none;cursor:grab;user-select:none}
+.focus:active{cursor:grabbing}
+.focus img{position:absolute;display:block;max-width:none;max-height:none;pointer-events:none}
+.zoom{display:flex;align-items:center;gap:10px;width:min(100%,440px);margin-top:10px}
+.zoom input{flex:1;min-width:0;accent-color:var(--lineD)}
+.zoom .btn{min-width:46px;font-size:20px;padding-inline:0}
 .check{display:flex;gap:12px;align-items:flex-start}
 .check input{width:22px;height:22px;margin:3px 0 0;flex:none;accent-color:var(--lineD)}
 .msg{font-weight:600}.msg.bad{color:var(--err)}.msg.ok{color:var(--lineD)}
@@ -478,16 +480,18 @@ function missing(go) { go("작품 없음", `<div class="wrap"><div class="empty"
 /* ---------- 사진 줄이기: Storage 없이 Firestore에 넣을 수 있는 크기로 ---------- */
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const FRAME = 16 / 10;   /* 목록 썸네일 틀 비율 */
-const cropBox = (w, h, at) => {   /* at: 보일 부분의 가운데 (0~1). 틀에 맞는 가장 큰 네모 */
-  const sw = w / h > FRAME ? h * FRAME : w, sh = sw / FRAME, fit = (v, n, m) => Math.min(Math.max(v * n - m / 2, 0), n - m);
+const cropBox = (w, h, at) => {   /* at: 보일 부분의 가운데 x, y (0~1)와 확대 배율 z. z=1이면 틀에 꽉 차는 크기 */
+  const sw = (w / h > FRAME ? h * FRAME : w) / (at.z || 1), sh = sw / FRAME;
+  const fit = (v, n, m) => m >= n ? (n - m) / 2 : Math.min(Math.max(v * n - m / 2, 0), n - m);   /* 틀이 사진보다 크면 가운데 */
   return { sx: fit(at.x, w, sw), sy: fit(at.y, h, sh), sw, sh };
 };
+const zoomMin = (w, h) => Math.min(1, (w / h > FRAME ? h * FRAME : w) / Math.max(w, h * FRAME));   /* 사진 전체가 들어가는 배율 */
 async function shrink(src, side, limit, at) {
   const im = await load(src), W = im.naturalWidth, H = im.naturalHeight, { sx, sy, sw, sh } = at ? cropBox(W, H, at) : { sx: 0, sy: 0, sw: W, sh: H };
   for (let s = side, q = .84; ; q > .6 ? q -= .08 : s *= .85) {
     const k = Math.min(1, s / Math.max(sw, sh)), c = document.createElement("canvas");
     c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
-    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, -sx * k, -sy * k, W * k, H * k);
     const d = c.toDataURL("image/jpeg", q); if (d.length <= limit || s < 200) return d;
   }
 }
@@ -514,7 +518,9 @@ async function form(go, n, id) {
   <div class="f np"><span class="lab">학생 자료 링크 (선택)</span><div id="links"></div><button type="button" class="btn small" id="addL">자료 링크 추가</button></div>
   <div class="f np"><label for="tfile">대표 사진 (선택)</label><div class="pics" id="tpic"></div><input type="file" id="tfile" accept="image/*"><p class="hint">전시관 목록에 작품을 소개하는 사진입니다. 가로로 긴 사진이 잘 보입니다. 비워 두면 아래 사진 중 첫 번째가 대표 사진이 됩니다.</p></div>
   <div class="f"><label for="file" id="fileL">사진 (선택, 4장까지)</label><div class="pics" id="pics"></div><input type="file" id="file" accept="image/*" multiple><p class="hint" id="fileH">작품 화면에 크게 보이는 사진입니다.</p></div>
-  <div class="f" id="focusF" hidden><span class="lab">목록에 보이는 부분</span><div class="focus" id="focus"><img id="focusI" alt=""><span class="crop" id="focusB" tabindex="0" aria-label="목록에 보이는 부분. 화살표 키로 옮길 수 있습니다."></span></div><p class="hint">사진을 누르거나 끌어서 밝은 네모를 옮기세요. 네모 안이 전시관 목록에 보입니다.</p></div>
+  <div class="f" id="focusF" hidden><span class="lab">목록에 보이는 부분</span><div class="focus" id="focus" tabindex="0" role="group" aria-label="목록에 보이는 부분. 화살표 키로 옮기고 + - 키로 확대 축소합니다."><img id="focusI" alt=""></div>
+  <div class="zoom"><button type="button" class="btn small" id="zOut" aria-label="축소">−</button><input type="range" id="zoom" min="0" max="100" step="1" aria-label="확대 축소"><button type="button" class="btn small" id="zIn" aria-label="확대">+</button></div>
+  <p class="hint">사진을 끌어서 옮기고, 막대나 − + 버튼으로 축소·확대하세요. 틀 안 모습 그대로 전시관 목록에 보입니다. 축소해서 남는 곳은 흰색이 됩니다.</p></div>
   ${T ? "" : `<div class="f"><label for="code">제출 코드</label><input id="code" autocomplete="off" maxlength="30"><p class="hint">선생님이 알려 준 코드를 넣으세요.${store.demo ? " 미리보기 코드는 1234입니다." : ""}</p></div>
   <label class="check"><input type="checkbox" id="agree"><span>사진이나 영상에 나온 사람에게 공개해도 되는지 확인했고, 전화번호 같은 개인정보를 넣지 않았습니다.</span></label>`}
   <p class="msg" id="m" role="status"></p>
@@ -530,26 +536,40 @@ async function form(go, n, id) {
     const a = $("#modeW"), b = $("#modeP"); if (a) { a.setAttribute("aria-pressed", !p); b.setAttribute("aria-pressed", p); }
     m.textContent = "";
   };
-  /* 목록 썸네일로 보일 부분 고르기 */
-  let at = { x: .5, y: .5 }, onSrc = "";
+  /* 목록 썸네일로 보일 부분 고르기: 틀 안에서 끌어 옮기고 확대·축소 */
+  const ZMAX = 4;
+  let at = { x: .5, y: .5, z: 1 }, onSrc = "", zMin = 1;
   const srcOf = () => (P ? "" : thumb) || pics[0] || "";
+  const zOf = v => zMin * Math.pow(ZMAX / zMin, v / 100), vOf = z => Math.log(z / zMin) / Math.log(ZMAX / zMin) * 100;
   const place = () => {
-    const i = $("#focusI"), b = $("#focusB"); if (!i.naturalWidth) return;
-    const { sx, sy, sw, sh } = cropBox(i.naturalWidth, i.naturalHeight, at), W = i.naturalWidth, H = i.naturalHeight;
-    Object.assign(b.style, { left: sx / W * 100 + "%", top: sy / H * 100 + "%", width: sw / W * 100 + "%", height: sh / H * 100 + "%" });
-    at = { x: (sx + sw / 2) / W, y: (sy + sh / 2) / H };   /* 끝에 닿으면 그 자리에서 멈춤 */
+    const i = $("#focusI"), W = i.naturalWidth, H = i.naturalHeight; if (!W) return;
+    const { sx, sy, sw, sh } = cropBox(W, H, at);
+    Object.assign(i.style, { width: W / sw * 100 + "%", height: H / sh * 100 + "%", left: -sx / sw * 100 + "%", top: -sy / sh * 100 + "%" });
+    at = { x: (sx + sw / 2) / W, y: (sy + sh / 2) / H, z: at.z };   /* 끝에 닿으면 그 자리에서 멈춤 */
+    $("#zoom").value = vOf(at.z);
   };
+  const zoomTo = z => { at.z = Math.min(ZMAX, Math.max(zMin, z)); place(); };
   const spot = () => {
     const s = srcOf(); $("#focusF").hidden = !s; if (s === onSrc) return;
-    onSrc = s; at = { x: .5, y: .5 }; const i = $("#focusI"); i.onload = place; i.src = s ? safeImg(s) : "";
+    onSrc = s; at = { x: .5, y: .5, z: 1 }; const i = $("#focusI");
+    i.onload = () => { zMin = zoomMin(i.naturalWidth, i.naturalHeight); place(); }; i.src = s ? safeImg(s) : "";
   };
-  const aim = e => { const r = $("#focusI").getBoundingClientRect(); at = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; place(); };
-  $("#focus").onpointerdown = e => { e.preventDefault(); $("#focus").setPointerCapture(e.pointerId); $("#focusB").focus(); aim(e); };
-  $("#focus").onpointermove = e => { if (e.buttons) aim(e); };
-  $("#focusB").onkeydown = e => {
-    const d = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, -.05], ArrowDown: [0, .05] }[e.key]; if (!d) return;
-    e.preventDefault(); at = { x: at.x + d[0], y: at.y + d[1] }; place();
+  let drag = null;
+  $("#focus").onpointerdown = e => { e.preventDefault(); $("#focus").setPointerCapture(e.pointerId); $("#focus").focus(); drag = { x: e.clientX, y: e.clientY, at: { ...at } }; };
+  $("#focus").onpointermove = e => {
+    if (!drag || !e.buttons) return;
+    const i = $("#focusI"), r = $("#focus").getBoundingClientRect(), { sw, sh } = cropBox(i.naturalWidth, i.naturalHeight, at);
+    at = { ...at, x: drag.at.x - (e.clientX - drag.x) / r.width * sw / i.naturalWidth, y: drag.at.y - (e.clientY - drag.y) / r.height * sh / i.naturalHeight }; place();
   };
+  $("#focus").onpointerup = $("#focus").onpointercancel = () => { drag = null; };
+  $("#focus").onkeydown = e => {
+    const d = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, -.05], ArrowDown: [0, .05] }[e.key];
+    if (d) { e.preventDefault(); at = { ...at, x: at.x + d[0] / at.z, y: at.y + d[1] / at.z }; place(); }
+    else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomTo(at.z * 1.15); }
+    else if (e.key === "-") { e.preventDefault(); zoomTo(at.z / 1.15); }
+  };
+  $("#zoom").oninput = e => zoomTo(zOf(+e.target.value));
+  $("#zIn").onclick = () => zoomTo(at.z * 1.25); $("#zOut").onclick = () => zoomTo(at.z / 1.25);
   if ($("#modeW")) { $("#modeW").onclick = () => mode(false); $("#modeP").onclick = () => mode(true); }
   mode(P);
   const addL = (l = { name: "", url: "" }) => {
