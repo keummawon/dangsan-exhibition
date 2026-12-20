@@ -482,7 +482,7 @@ const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = 
 const FRAME = 16 / 10;   /* 목록 썸네일 틀 비율 */
 const cropBox = (w, h, at) => {   /* at: 보일 부분의 가운데 x, y (0~1)와 확대 배율 z. z=1이면 틀에 꽉 차는 크기 */
   const sw = (w / h > FRAME ? h * FRAME : w) / (at.z || 1), sh = sw / FRAME;
-  const fit = (v, n, m) => m >= n ? (n - m) / 2 : Math.min(Math.max(v * n - m / 2, 0), n - m);   /* 틀이 사진보다 크면 가운데 */
+  const fit = (v, n, m) => Math.min(Math.max(v * n - m / 2, Math.min(0, n - m)), Math.max(0, n - m));   /* 사진이 틀 밖으로 나가지 않게 */
   return { sx: fit(at.x, w, sw), sy: fit(at.y, h, sh), sw, sh };
 };
 const zoomMin = (w, h) => Math.min(1, (w / h > FRAME ? h * FRAME : w) / Math.max(w, h * FRAME));   /* 사진 전체가 들어가는 배율 */
@@ -552,7 +552,7 @@ async function form(go, n, id) {
   const spot = () => {
     const s = srcOf(); $("#focusF").hidden = !s; if (s === onSrc) return;
     onSrc = s; at = { x: .5, y: .5, z: 1 }; const i = $("#focusI");
-    i.onload = () => { zMin = zoomMin(i.naturalWidth, i.naturalHeight); place(); }; i.src = s ? safeImg(s) : "";
+    i.onload = () => { zMin = zoomMin(i.naturalWidth, i.naturalHeight) * .3; place(); };   /* 사진 전체가 틀의 30% 크기까지 줄어듦 */ i.src = s ? safeImg(s) : "";
   };
   let drag = null;
   $("#focus").onpointerdown = e => { e.preventDefault(); $("#focus").setPointerCapture(e.pointerId); $("#focus").focus(); drag = { x: e.clientX, y: e.clientY, at: { ...at } }; };
