@@ -36,9 +36,7 @@ const HALLS = [
   { id: "conflict", short: "디지털 갈등 해결",    name: "디지털 갈등 해결하기 시연 영상", color: "#9E1B5A", tint: "#FFB3D6",
     desc: "디지털 세상에서 생기는 갈등을 어떻게 풀지 고민하고, 해결 방법을 영상으로 보여 줍니다." },
   { id: "solve",    short: "인간중심 자율주행 자동차", name: "인간중심 자율주행 자동차",    color: "#0A6238", tint: "#97E2B3",
-    desc: "사람의 안전과 편리함을 먼저 생각하며 AI로 움직이는 자율주행 자동차를 만든 작품입니다." },
-  { id: "game",     short: "바이브 코딩 사이트", name: "바이브 코딩 사이트",       color: "#8A4200", tint: "#FFBE73",
-    desc: "AI와 대화하며 직접 만든 웹사이트입니다. 눌러서 바로 써 볼 수 있습니다." }
+    desc: "사람의 안전과 편리함을 먼저 생각하며 AI로 움직이는 자율주행 자동차를 만든 작품입니다." }
 ];
 const SCHOOL = "당산중학교 AI 중점학교";
 </script>
@@ -86,13 +84,13 @@ h1:focus{outline:none}
 .btn.small{min-height:40px;padding:5px 14px;font-size:15px}
 .btn:disabled{opacity:.55;cursor:default}
 
-/* 입장 화면: 한강을 건너는 여섯 칸 열차 */
+/* 입장 화면: 한강을 건너는 다섯 칸 열차 */
 .hero{background:var(--sky);overflow:hidden}
 .hero .say{padding:clamp(40px,7vw,84px) 0 clamp(36px,5vw,64px)}
 .hero h1{font-size:clamp(35px,6.6vw,82px);line-height:1.08}
 .hero h1 span{display:block}
 .hero p{margin-top:18px;font-size:clamp(17px,1.7vw,20px);max-width:34em}
-.train{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:min(1200px,100% - 40px);margin-inline:auto;position:relative;z-index:1;list-style:none;padding:0;margin-block:0}
+.train{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:min(1200px,100% - 40px);margin-inline:auto;position:relative;z-index:1;list-style:none;padding:0;margin-block:0}
 .car,.train li::after{animation:arrive 1.3s cubic-bezier(.16,.8,.3,1) both}
 /* 칸을 누르면 살짝 물러났다가 오른쪽으로 출발합니다. */
 .train.go .car,.train.go li::after{animation:depart 1.15s both}
@@ -281,9 +279,7 @@ const PIC = {
   project: svg(`<rect x="24" y="22" width="52" height="38" rx="9"/><path d="M50 22V9M13 34v14M87 34v14M38 60v12M62 60v12M41 49h18"/><circle cx="50" cy="7" r="3" fill="currentColor"/><circle cx="39" cy="37" r="4" fill="currentColor"/><circle cx="61" cy="37" r="4" fill="currentColor"/>`),
   conflict: svg(`<path d="M8 8h50v32H30L18 52V40H8z"/><path d="M68 26h24v32H82v13L70 58H42v-8"/><path d="M22 24h22"/>`),
   /* 인간중심 자율주행 자동차: 주변을 살피는 자동차 */
-  solve: svg(`<path d="M38 13a17 17 0 0 1 24 0M44 19a8 8 0 0 1 12 0"/><path d="M12 56H8V44c0-3 2-5 5-6l11-3 8-10c1-2 3-3 6-3h24c3 0 5 1 6 3l8 10 11 3c3 1 5 3 5 6v12h-4M36 56h28"/><circle cx="24" cy="57" r="9"/><circle cx="76" cy="57" r="9"/><path d="M36 35h28"/>`),
-  /* 바이브 코딩 사이트: 웹 브라우저 창 */
-  game: svg(`<rect x="8" y="8" width="84" height="64" rx="6"/><path d="M8 24h84"/><path d="M40 38L28 49l12 11M60 38l12 11-12 11"/><circle cx="19" cy="16" r="1.5"/><circle cx="29" cy="16" r="1.5"/>`)
+  solve: svg(`<path d="M38 13a17 17 0 0 1 24 0M44 19a8 8 0 0 1 12 0"/><path d="M12 56H8V44c0-3 2-5 5-6l11-3 8-10c1-2 3-3 6-3h24c3 0 5 1 6 3l8 10 11 3c3 1 5 3 5 6v12h-4M36 56h28"/><circle cx="24" cy="57" r="9"/><circle cx="76" cy="57" r="9"/><path d="M36 35h28"/>`)
 };
 
 /* ---------- 저장소: 미리보기(메모리) ---------- */
@@ -295,8 +291,7 @@ function demoStore() {
     S("ex3", "project", "분리배출 도우미 로봇", "물건을 비추면 종류를 알아보고 알맞은 통을 열어 주는 프로젝트의 예시입니다.\n\n문제 찾기, 데이터 모으기, 모델 학습, 조립 순서로 과정을 적어 보세요.", { links: [{ name: "발표 자료", url: "https://example.com/slides" }, { name: "설계도", url: "https://example.com/plan" }] }),
     S("ex4", "conflict", "단체 대화방에서 생긴 일", "오해가 생긴 대화방 상황을 재연하고 해결 방법을 제안하는 영상의 예시입니다. 유튜브나 구글 드라이브 영상 주소를 넣으면 이 화면에서 바로 재생됩니다."),
     S("ex5", "solve", "급식 알레르기 확인 사이트", "오늘 급식에 내가 피해야 할 재료가 있는지 확인하는 사이트의 예시입니다.", { site: "https://example.com/" }),
-    S("ex6", "game", "별똥별 피하기", "떨어지는 별똥별을 피해 오래 버티는 게임의 예시입니다.", { site: "https://example.com/" }),
-    S("ex7", "game", "승인을 기다리는 예시 게임", "학생이 제출하면 이렇게 승인 대기에 먼저 들어옵니다.", { site: "https://example.com/", approved: false })
+    S("ex7", "solve", "승인을 기다리는 예시 작품", "학생이 제출하면 이렇게 승인 대기에 먼저 들어옵니다.", { site: "https://example.com/", approved: false })
   ], photos = {}, gate = { code: "1234", open: true }, onLock = () => {};
   const clone = x => structuredClone(x), byOld = (a, b) => a.at - b.at;
   return {
@@ -422,7 +417,7 @@ async function home(go, n) {
   go(SCHOOL + " 성과물 온라인 전시회", `
   <section class="hero">
     <div class="wrap say"><h1 tabindex="-1"><span>당산중학교 AI 중점학교</span><span>성과물 온라인 전시회</span></h1>
-      <p>학생들이 만든 작품을 여섯 칸에 나누어 실었습니다. 보고 싶은 칸을 눌러 들어가세요.</p></div>
+      <p>학생들이 만든 작품을 다섯 칸에 나누어 실었습니다. 보고 싶은 칸을 눌러 들어가세요.</p></div>
     <ul class="train">${HALLS.map(h => `<li><a class="car" href="#hall-${h.id}" style="--c:${h.color};--t:${h.tint}"><span class="win">${PIC[h.id]}</span><b>${esc(h.short)}</b></a></li>`).join("")}</ul>
     <div class="bridge"></div><div class="river">${river}</div>
   </section>
