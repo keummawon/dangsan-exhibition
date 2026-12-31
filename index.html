@@ -28,7 +28,8 @@ const FIREBASE_CONFIG = {
    ============================================================ */
 const HALLS = [
   { id: "photo",    short: "AI 과학 체험 및 전시회 사진전", name: "AI 과학 체험 및 전시회 사진전",        color: "#A83217", tint: "#FF9F8C",
-    desc: "AI·정보와 과학이 융합된 전시·체험 행사로, 학생 작품을 관람하고 다양한 체험 교구를 활용하여 직접 탐구하고 체험하는 모습을 사진으로 담았습니다." },
+    desc: "AI·정보와 과학이 융합된 전시·체험 행사로, 학생 작품을 관람하고 다양한 체험 교구를 활용하여 직접 탐구하고 체험하는 모습을 사진으로 담았습니다.",
+    note: "*AI 중점학교와 생생 과학 체험 프로그램 예산 지원을 받아 운영되었습니다." },
   { id: "choice",   short: "주제선택, 방과후 피지컬 AI",  name: "주제선택, 방과후 피지컬 AI",          color: "#745000", tint: "#FFD95F",
     desc: "주제 선택 활동과 방과후 활동을 통해 마이크로비트, 다양한 센서와 액추에이터, 허스키렌즈, 음성 인식 모듈 등을 활용하여 제작한 작품입니다." },
   { id: "project",  short: "인공지능 피지컬 프로젝트",  name: "인공지능 피지컬 프로젝트",   color: "#5238A0", tint: "#C9B9FF",
@@ -129,6 +130,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-betw
 .hallhead .wrap{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
 .hallhead h1{font-size:clamp(33px,5.4vw,62px)}
 .hallhead p{margin-top:14px;max-width:38em}
+.hallhead .note{margin-top:8px;font-size:15px}.halls .note{font-size:14px}
 .hallhead svg{color:var(--c);width:clamp(84px,14vw,170px)}
 .tabs{display:flex;gap:5px;overflow-x:auto;padding:14px 4px;margin-inline:-4px}
 .tabs a{flex:none;padding:9px 14px;border-radius:6px;background:#EAF5FB;text-decoration:none;font-size:15px;font-weight:600;}
@@ -430,7 +432,7 @@ async function home(go, n) {
     <div class="bridge"></div><div class="river">${river}</div>
   </section>
   <section class="guide" id="halls"><div class="wrap"><h2>전시관 안내</h2>
-    <ul class="halls">${HALLS.map(h => `<li><a href="#hall-${h.id}" style="--c:${h.color};--t:${h.tint}"><span class="pic">${PIC[h.id]}</span><span><h3>${esc(h.name)}</h3><p>${esc(h.desc)}</p></span></a></li>`).join("")}</ul></div></section>`);
+    <ul class="halls">${HALLS.map(h => `<li><a href="#hall-${h.id}" style="--c:${h.color};--t:${h.tint}"><span class="pic">${PIC[h.id]}</span><span><h3>${esc(h.name)}</h3><p>${esc(h.desc)}</p>${h.note ? `<p class="note">${esc(h.note)}</p>` : ""}</span></a></li>`).join("")}</ul></div></section>`);
   $(".train").onclick = e => {
     const a = e.target.closest(".car"), t = $(".train");
     /* 새 탭으로 열기와 '동작 줄이기' 설정에서는 바로 이동합니다. */
@@ -445,7 +447,7 @@ async function home(go, n) {
 async function hall(go, n, id) {
   const h = HALLS.find(x => x.id === id); if (!h) return missing(go);
   const ws = await listOf(id); if (n !== turn) return;
-  go(h.name, `<section class="hallhead" style="--c:${h.color};--t:${h.tint}"><div class="wrap"><div><h1 tabindex="-1">${esc(h.name)}</h1><p>${esc(h.desc)}</p></div>${PIC[h.id]}</div></section>
+  go(h.name, `<section class="hallhead" style="--c:${h.color};--t:${h.tint}"><div class="wrap"><div><h1 tabindex="-1">${esc(h.name)}</h1><p>${esc(h.desc)}</p>${h.note ? `<p class="note">${esc(h.note)}</p>` : ""}</div>${PIC[h.id]}</div></section>
   <div class="wrap"><nav class="tabs" aria-label="다른 전시관">${HALLS.map(x => `<a href="#hall-${x.id}" style="--c:${x.color};--t:${x.tint}" ${x === h ? 'aria-current="page"' : ""}>${esc(x.short)}</a>`).join("")}</nav>
   <div class="list">${ws.length ? `<ul class="grid ${id === "photo" ? "photos" : ""}">${ws.map(w => `<li><a class="work" href="#work-${esc(w.id)}">${shot(w)}<h2>${esc(w.title)}</h2>${w.maker ? `<p class="by">${esc(w.maker)}</p>` : ""}${w.body ? `<p class="txt">${esc(w.body)}</p>` : ""}</a></li>`).join("")}</ul>`
     : `<div class="empty"><h2>첫 작품을 기다리고 있어요</h2><p>작품을 제출하면 선생님이 확인한 뒤 이곳에 전시합니다.</p><a class="btn main" href="#submit">작품 제출하기</a></div>`}</div></div>`);
